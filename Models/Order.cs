@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Routing.Constraints;
-
-namespace InventoryAPI.Models
+﻿namespace InventoryAPI.Models
 {
     public class Order
     {

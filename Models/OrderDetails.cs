@@ -1,4 +1,6 @@
-﻿namespace InventoryAPI.Models
+﻿using System.Text.Json.Serialization;
+
+namespace InventoryAPI.Models
 {
     public class OrderDetails
     {
@@ -7,6 +9,7 @@
         public int ProductId { get; set; }
         public string? ProductName { get; set; }
 
+        [JsonIgnore]
         public Order? Order { get; set; }
         public Product? Product { get; set; }
 
