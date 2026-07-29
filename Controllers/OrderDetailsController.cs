@@ -76,24 +76,5 @@ namespace InventoryAPI.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            try
-            {
-                var deleted = await _orderDetailsService.DeleteAsync(id);
-
-                if (!deleted)
-                {
-                    return NotFound();
-                }
-
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
     }
 }

@@ -64,20 +64,5 @@ namespace InventoryAPI.Services
 
             return true;
         }
-
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var existing = await _repository.GetByIdAsync(id);
-
-            if (existing == null)
-            {
-                return false;
-            }
-
-            _repository.Remove(existing);
-            await _repository.SaveAsync();
-
-            return true;
-        }
     }
 }

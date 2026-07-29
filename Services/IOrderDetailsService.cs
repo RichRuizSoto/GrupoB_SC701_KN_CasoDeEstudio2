@@ -9,6 +9,5 @@ namespace InventoryAPI.Services
         Task<OrderDetails?> GetByIdAsync(int id);
         Task<OrderDetails> CreateAsync(OrderDetails orderDetail);
         Task<bool> UpdateAsync(int id, OrderDetails orderDetail);
-        Task<bool> DeleteAsync(int id);
     }
 }

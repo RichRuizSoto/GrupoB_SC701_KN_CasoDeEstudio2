@@ -9,7 +9,6 @@ namespace InventoryAPI.Repositories
         Task<OrderDetails?> GetByIdAsync(int id);
         Task AddAsync(OrderDetails orderDetail);
         void Update(OrderDetails orderDetail);
-        void Remove(OrderDetails orderDetail);
         Task SaveAsync();
     }
 }

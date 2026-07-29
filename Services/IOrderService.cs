@@ -9,5 +9,6 @@ namespace InventoryAPI.Services
         Task<Order?> GetByIdAsync(int id);
         Task<Order> CreateAsync(CreateOrderRequestDto dto);
         Task<bool> CancelAsync(int id);
+        Task<bool> CompleteAsync(int id);
     }
 }

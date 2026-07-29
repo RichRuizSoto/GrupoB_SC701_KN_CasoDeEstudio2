@@ -45,11 +45,6 @@ namespace InventoryAPI.Repositories
             _context.OrderDetails.Update(orderDetail);
         }
 
-        public void Remove(OrderDetails orderDetail)
-        {
-            _context.OrderDetails.Remove(orderDetail);
-        }
-
         public async Task SaveAsync()
         {
             await _context.SaveChangesAsync();

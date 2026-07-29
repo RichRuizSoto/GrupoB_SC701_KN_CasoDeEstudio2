@@ -81,7 +81,7 @@ namespace InventoryAPI.Services
                         throw new Exception($"El producto {product.Name} no está disponible.");
                     }
 
-                    if(!await _productService.HasStockAsync(item.ProductId, item.Quantity))
+                    if (!await _productService.HasStockAsync(item.ProductId, item.Quantity))
                     {
                         throw new Exception($"No hay stock suficiente para el producto {product.Name}.");
                     }
@@ -138,6 +138,11 @@ namespace InventoryAPI.Services
                     return false;
                 }
 
+                if (order.Status == OrderStatus.Completado)
+                {
+                    throw new Exception("No se puede cancelar una orden completada.");
+                }
+
                 foreach (var detail in order.Details)
                 {
                     var product = await _productRepository.GetByIdAsync(detail.ProductId);
@@ -165,6 +170,36 @@ namespace InventoryAPI.Services
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        public async Task<bool> CompleteAsync(int id)
+        {
+
+            var order = await _orderRepository.GetByIdAsync(id);
+            
+            if (order == null)
+            {
+                return false;
+            }
+            
+            if (order.Status == OrderStatus.Completado)
+            {
+                return false;
+            }
+            
+            if (order.Status == OrderStatus.Cancelado)
+            {
+                throw new Exception("No se puede completar una orden cancelada.");
+            }
+
+            order.Status = OrderStatus.Completado;
+            order.UpdatedAt = DateTime.UtcNow;
+            
+            _orderRepository.Update(order);
+            
+            await _orderRepository.SaveAsync();
+
+            return true;
         }
     }
 }
