@@ -1,0 +1,108 @@
+@model OrderDetailViewModel
+@{
+    ViewData["Title"] = $"Orden #{Model.Id}";
+
+    var statusClass = Model.Status.ToLowerInvariant() switch
+    {
+        "completado" => "order-status--completed",
+        "cancelado" => "order-status--cancelled",
+        "enproceso" => "order-status--processing",
+        _ => "order-status--pending"
+    };
+
+    var canCancel = !string.Equals(Model.Status, "Cancelado", StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(Model.Status, "Completado", StringComparison.OrdinalIgnoreCase);
+}
+
+<a class="back-link" asp-action="Index">← Volver a órdenes</a>
+
+<header class="page-header page-header--detail">
+    <div>
+        <div class="heading-badges">
+            <span class="eyebrow">Detalle de movimiento</span>
+            <span class="order-status @statusClass">@Model.Status</span>
+        </div>
+        <h1>Orden #@Model.Id</h1>
+        <p>Creada el @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy 'a las' hh:mm tt")</p>
+    </div>
+    @if (canCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+              data-confirm="¿Desea cancelar esta orden? Las unidades serán devueltas al inventario.">
+            <button class="button button--danger" type="submit">Cancelar orden</button>
+        </form>
+    }
+</header>
+
+<section class="detail-stats detail-stats--order">
+    <article>
+        <span>Productos diferentes</span>
+        <strong>@Model.Details.Count</strong>
+    </article>
+    <article>
+        <span>Unidades totales</span>
+        <strong>@Model.Details.Sum(detail => detail.Quantity)</strong>
+    </article>
+    <article>
+        <span>Total de la orden</span>
+        <strong>₡@Model.TotalAmount.ToString("N2")</strong>
+    </article>
+</section>
+
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Contenido</p>
+            <h2>Productos de la orden</h2>
+        </div>
+    </div>
+
+    @if (Model.Details.Count == 0)
+    {
+        <div class="empty-state empty-state--compact">
+            <p>Esta orden no contiene detalles registrados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio unitario</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var detail in Model.Details)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@(detail.ProductName ?? $"Producto #{detail.ProductId}")</strong>
+                                    <span class="table-subtitle">Código de producto: @detail.ProductId</span>
+                                </td>
+                                <td>@detail.Quantity</td>
+                                <td class="numeric">₡@detail.UnitPrice.ToString("N2")</td>
+                                <td class="numeric"><strong>₡@detail.TotalPrice.ToString("N2")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3">Total</td>
+                            <td class="numeric">₡@Model.TotalAmount.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+</section>
+
+@if (Model.UpdatedAt.HasValue)
+{
+    <p class="audit-note">Última actualización: @Model.UpdatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</p>
+}

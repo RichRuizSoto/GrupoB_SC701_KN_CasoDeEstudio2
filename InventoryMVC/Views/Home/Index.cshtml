@@ -1,0 +1,82 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<header class="page-header">
+    <div>
+        <h1>Sistema de Inventarios</h1>
+        <p>Resumen de productos, existencias y órdenes registradas.</p>
+    </div>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <section class="connection-panel" role="alert">
+        <div>
+            <h2>No se pudo cargar la información</h2>
+            <p>@Model.ErrorMessage</p>
+            <a class="text-link" asp-action="Index">Intentar de nuevo</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="dashboard-panel" aria-labelledby="dashboard-summary-title">
+        <div class="dashboard-panel__header">
+            <div>
+                <h2 id="dashboard-summary-title">Resumen general</h2>
+                <p>Estado actual del inventario y de las órdenes.</p>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span class="stat-label">Productos</span>
+                <strong class="stat-value">@Model.ProductCount</strong>
+                <span class="stat-note">@Model.AvailableProductCount disponibles</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Unidades en stock</span>
+                <strong class="stat-value">@Model.TotalInventoryUnits</strong>
+                <span class="stat-note">Existencias totales</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Stock bajo</span>
+                <strong class="stat-value">@Model.LowStockCount</strong>
+                <span class="stat-note">Cinco unidades o menos</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Órdenes pendientes</span>
+                <strong class="stat-value">@Model.PendingOrderCount</strong>
+                <span class="stat-note">@Model.OrderCount órdenes en total</span>
+            </article>
+        </div>
+    </section>
+}
+
+<section class="dashboard-panel dashboard-panel--actions" aria-labelledby="dashboard-actions-title">
+    <div class="dashboard-panel__header">
+        <div>
+            <h2 id="dashboard-actions-title">¿Qué necesita hacer?</h2>
+            <p>Seleccione una opción para continuar.</p>
+        </div>
+    </div>
+    <div class="dashboard-actions-grid">
+        <a class="dashboard-action-card" asp-controller="Products" asp-action="Index">
+            <strong>Consultar productos</strong>
+            <span>Revise el catálogo, la disponibilidad y las existencias.</span>
+        </a>
+        <a class="dashboard-action-card" asp-controller="Products" asp-action="Create">
+            <strong>Registrar producto</strong>
+            <span>Agregue un producto nuevo al inventario.</span>
+        </a>
+        <a class="dashboard-action-card" asp-controller="Orders" asp-action="Index">
+            <strong>Consultar órdenes</strong>
+            <span>Revise las órdenes registradas y su estado.</span>
+        </a>
+        <a class="dashboard-action-card" asp-controller="Orders" asp-action="Create">
+            <strong>Crear orden</strong>
+            <span>Registre una orden utilizando los productos disponibles.</span>
+        </a>
+    </div>
+</section>

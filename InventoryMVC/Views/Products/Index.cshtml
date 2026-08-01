@@ -1,0 +1,100 @@
+@model ProductIndexViewModel
+@{
+    ViewData["Title"] = "Productos";
+}
+
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Inventario</p>
+        <h1>Productos</h1>
+        <p>Consulte y administre los artículos disponibles.</p>
+    </div>
+    <a class="button button--primary" asp-action="Create">Nuevo producto</a>
+</header>
+
+<section class="toolbar">
+    <form method="get" class="search-form" role="search">
+        <label class="sr-only" for="query">Buscar productos</label>
+        <input id="query" name="query" value="@Model.Query" placeholder="Buscar por nombre o descripción…" />
+        <button class="button button--secondary" type="submit">Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Query))
+        {
+            <a class="text-link" asp-action="Index">Limpiar</a>
+        }
+    </form>
+    <span class="result-count">@Model.Products.Count producto@(Model.Products.Count == 1 ? "" : "s")</span>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <section class="connection-panel" role="alert">
+        <div>
+            <h2>No se pudieron cargar los productos</h2>
+            <p>@Model.ErrorMessage</p>
+            <a class="text-link" asp-action="Index">Intentar de nuevo</a>
+        </div>
+    </section>
+}
+else if (Model.Products.Count == 0)
+{
+    <section class="empty-state">
+        <h2>No encontramos productos</h2>
+        <p>
+            @if (string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <span>Registre el primer producto para comenzar a controlar su inventario.</span>
+            }
+            else
+            {
+                <span>Pruebe con otro término de búsqueda.</span>
+            }
+        </p>
+        <a class="button button--primary" asp-action="Create">Crear producto</a>
+    </section>
+}
+else
+{
+    <div class="table-card">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td>
+                                <a class="product-name" asp-action="Details" asp-route-id="@product.Id">
+                                    @product.Name
+                                </a>
+                                <span class="table-subtitle">@product.Description</span>
+                            </td>
+                            <td class="numeric">₡@product.Price.ToString("N2")</td>
+                            <td>
+                                <span class="stock-pill @(product.Stock <= 5 ? "stock-pill--low" : "")">
+                                    @product.Stock unidades
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge @(product.Available ? "status-badge--available" : "status-badge--unavailable")">
+                                    @(product.Available ? "Disponible" : "No disponible")
+                                </span>
+                            </td>
+                            <td class="table-actions">
+                                <a class="text-link" asp-action="Details" asp-route-id="@product.Id">Ver</a>
+                                <a class="text-link" asp-action="Edit" asp-route-id="@product.Id">Editar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

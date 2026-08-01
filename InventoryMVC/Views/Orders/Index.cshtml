@@ -1,0 +1,81 @@
+@model OrderIndexViewModel
+@{
+    ViewData["Title"] = "Órdenes";
+
+    string StatusClass(string status) => status.ToLowerInvariant() switch
+    {
+        "completado" => "order-status--completed",
+        "cancelado" => "order-status--cancelled",
+        "enproceso" => "order-status--processing",
+        _ => "order-status--pending"
+    };
+}
+
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Movimientos</p>
+        <h1>Órdenes</h1>
+        <p>Revise las salidas de inventario y el estado de cada orden.</p>
+    </div>
+    <a class="button button--primary" asp-action="Create">Nueva orden</a>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <section class="connection-panel" role="alert">
+        <div>
+            <h2>No se pudieron cargar las órdenes</h2>
+            <p>@Model.ErrorMessage</p>
+            <a class="text-link" asp-action="Index">Intentar de nuevo</a>
+        </div>
+    </section>
+}
+else if (Model.Orders.Count == 0)
+{
+    <section class="empty-state">
+        <h2>Aún no hay órdenes</h2>
+        <p>Cree la primera orden para registrar una salida de inventario.</p>
+        <a class="button button--primary" asp-action="Create">Crear orden</a>
+    </section>
+}
+else
+{
+    <div class="table-card">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>
+                                <a class="product-name" asp-action="Details" asp-route-id="@order.Id">
+                                    Orden #@order.Id
+                                </a>
+                            </td>
+                            <td>
+                                @order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")
+                                <span class="table-subtitle">@order.CreatedAt.ToLocalTime().ToString("hh:mm tt")</span>
+                            </td>
+                            <td>
+                                <span class="order-status @StatusClass(order.Status)">@order.Status</span>
+                            </td>
+                            <td class="numeric">₡@order.TotalAmount.ToString("N2")</td>
+                            <td class="table-actions">
+                                <a class="text-link" asp-action="Details" asp-route-id="@order.Id">Ver detalle</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

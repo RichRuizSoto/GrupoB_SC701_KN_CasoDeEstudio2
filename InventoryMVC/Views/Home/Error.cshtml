@@ -1,0 +1,14 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<section class="empty-state empty-state--error">
+    <h1>No se pudo procesar la solicitud</h1>
+    <p>Vuelva al inicio e intente realizar la operación nuevamente.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="request-id">Código del error: <code>@Model.RequestId</code></p>
+    }
+    <a class="button button--primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</section>

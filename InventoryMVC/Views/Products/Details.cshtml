@@ -1,0 +1,74 @@
+@model ProductViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<a class="back-link" asp-action="Index">← Volver a productos</a>
+
+<header class="page-header page-header--detail">
+    <div>
+        <div class="heading-badges">
+            <span class="eyebrow">Producto #@Model.Id</span>
+            <span class="status-badge @(Model.Available ? "status-badge--available" : "status-badge--unavailable")">
+                @(Model.Available ? "Disponible" : "No disponible")
+            </span>
+        </div>
+        <h1>@Model.Name</h1>
+        <p>@Model.Description</p>
+    </div>
+    <a class="button button--secondary" asp-action="Edit" asp-route-id="@Model.Id">Editar producto</a>
+</header>
+
+<section class="detail-stats">
+    <article>
+        <span>Precio unitario</span>
+        <strong>₡@Model.Price.ToString("N2")</strong>
+    </article>
+    <article>
+        <span>Existencias actuales</span>
+        <strong>@Model.Stock</strong>
+    </article>
+    <article>
+        <span>Estado de inventario</span>
+        <strong>@(Model.Stock == 0 ? "Agotado" : Model.Stock <= 5 ? "Stock bajo" : "En existencia")</strong>
+    </article>
+</section>
+
+<div class="two-column-grid section-block">
+    <section class="form-card compact-card">
+        <div class="card-heading">
+            <div>
+                <h2>Actualizar stock</h2>
+                <p>Use valores positivos para sumar y negativos para restar.</p>
+            </div>
+        </div>
+
+        <form asp-action="AdjustStock" method="post">
+            <input type="hidden" name="ProductId" value="@Model.Id" />
+            <div class="inline-field">
+                <label for="stock-quantity">Cantidad</label>
+                <input id="stock-quantity" name="Quantity" type="number" step="1" value="1" required />
+                <button class="button button--primary" type="submit">Actualizar</button>
+            </div>
+            <p class="field-hint">Ejemplos: <strong>10</strong> suma unidades, <strong>-3</strong> resta unidades.</p>
+        </form>
+    </section>
+
+    <section class="form-card compact-card">
+        <div class="card-heading">
+            <div>
+                <h2>Verificar disponibilidad</h2>
+                <p>Compruebe si puede atender una cantidad específica.</p>
+            </div>
+        </div>
+
+        <form asp-action="CheckStock" method="post">
+            <input type="hidden" name="ProductId" value="@Model.Id" />
+            <div class="inline-field">
+                <label for="check-quantity">Cantidad</label>
+                <input id="check-quantity" name="Quantity" type="number" min="1" step="1" value="1" required />
+                <button class="button button--secondary" type="submit">Verificar</button>
+            </div>
+        </form>
+    </section>
+</div>

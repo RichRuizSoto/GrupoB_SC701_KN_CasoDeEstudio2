@@ -1,0 +1,55 @@
+@model ProductEditInput
+@{
+    ViewData["Title"] = "Editar producto";
+}
+
+<div class="narrow-page">
+    <a class="back-link" asp-action="Details" asp-route-id="@Model.Id">← Volver al detalle</a>
+
+    <header class="form-header">
+        <p class="eyebrow">Producto #@Model.Id</p>
+        <h1>Editar producto</h1>
+        <p>Actualice la información comercial y la disponibilidad.</p>
+    </header>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-card">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-grid">
+            <div class="field field--full">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" autocomplete="off" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+
+            <div class="field field--full">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" rows="4"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Price"></label>
+                <div class="input-prefix">
+                    <span>₡</span>
+                    <input asp-for="Price" type="number" min="0.01" step="0.01" />
+                </div>
+                <span asp-validation-for="Price" class="field-error"></span>
+            </div>
+
+            <label class="checkbox-field field--full">
+                <input asp-for="Available" />
+                <span>
+                    <strong>Disponible para órdenes</strong>
+                    <small>Desactive esta opción para impedir nuevas órdenes con el producto.</small>
+                </span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <a class="button button--ghost" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+            <button class="button button--primary" type="submit">Guardar cambios</button>
+        </div>
+    </form>
+</div>
